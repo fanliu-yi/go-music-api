@@ -1,26 +1,40 @@
 // @title Go Music API
 // @version 1.0
-// @description 这是一个基于底层库构建的跨平台音乐搜索与解析统一 API 服务。
+// @description Unified cross-platform music search and resolving API based on music-lib.
 // @host localhost:8080
 // @BasePath /
 package main
 
 import (
 	"fmt"
+	"os"
+	"strings"
 
 	"github.com/guohuiyuan/go-music-api/router"
 	"github.com/guohuiyuan/go-music-api/service"
 )
 
+func serverPort() string {
+	port := strings.TrimSpace(os.Getenv("GO_MUSIC_PORT"))
+	if port == "" {
+		port = strings.TrimSpace(os.Getenv("PORT"))
+	}
+	if port == "" {
+		port = "8080"
+	}
+	return strings.TrimPrefix(port, ":")
+}
+
 func main() {
 	service.CM.Load()
-	fmt.Println("Cookies 已加载")
+	fmt.Println("Cookies loaded")
 
 	r := router.SetupRouter()
+	port := serverPort()
 
-	fmt.Println("Music API Server is running on http://localhost:8080")
-	fmt.Println("Swagger API 接口文档请访问: http://localhost:8080/swagger/index.html")
-	if err := r.Run(":8080"); err != nil {
+	fmt.Printf("Music API Server is running on http://localhost:%s\n", port)
+	fmt.Printf("Swagger API docs: http://localhost:%s/swagger/index.html\n", port)
+	if err := r.Run(":" + port); err != nil {
 		panic("Failed to start server: " + err.Error())
 	}
 }

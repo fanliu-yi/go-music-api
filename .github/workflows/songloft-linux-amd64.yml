@@ -1,0 +1,54 @@
+name: Build Songloft Linux amd64 Binary
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - "main.go"
+      - "go.mod"
+      - "go.sum"
+      - "handler/**"
+      - "router/**"
+      - "service/**"
+      - ".github/workflows/songloft-linux-amd64.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: go-music-api-linux-amd64
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.1"
+          cache: true
+
+      - name: Download modules
+        run: go mod download
+
+      - name: Build Linux amd64 binary
+        env:
+          CGO_ENABLED: "1"
+          GOOS: linux
+          GOARCH: amd64
+        run: |
+          go build -trimpath -ldflags "-s -w" -o go-music-api-linux-amd64 .
+          chmod +x go-music-api-linux-amd64
+
+      - name: Inspect binary
+        run: file go-music-api-linux-amd64
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: go-music-api-linux-amd64
+          path: go-music-api-linux-amd64
+          if-no-files-found: error
